@@ -4,7 +4,7 @@ Validate South African ID numbers in JavaScript and Python: format, date of birt
 
 | Language | Package | Install |
 |---|---|---|
-| JavaScript / TypeScript | [`sa-id-validator` on npm](https://www.npmjs.com/package/sa-id-validator) | `npm install sa-id-validator` |
+| JavaScript / TypeScript | [`checkid-sa-id-validator` on npm](https://www.npmjs.com/package/checkid-sa-id-validator) | `npm install checkid-sa-id-validator` |
 | Python | [`sa-id-validator` on PyPI](https://pypi.org/project/sa-id-validator/) | `pip install sa-id-validator` |
 
 See [js/README.md](js/README.md) and [python/README.md](python/README.md) for usage.

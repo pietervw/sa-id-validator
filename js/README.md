@@ -1,9 +1,9 @@
-# sa-id-validator
+# checkid-sa-id-validator
 
 Validate South African ID numbers in JavaScript or TypeScript. Zero dependencies, works in Node 18+ and the browser.
 
 ```js
-import { validateSaId, isValidSaId } from 'sa-id-validator';
+import { validateSaId, isValidSaId } from 'checkid-sa-id-validator';
 
 validateSaId('8001015009087');
 // { valid: true, reason: null, dateOfBirth: '1980-01-01', age: 46, gender: 'male', citizenship: 'citizen' }
