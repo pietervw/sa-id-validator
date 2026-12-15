@@ -26,6 +26,8 @@ is_valid_sa_id("800101 5009 087")         # True (spaces and dashes are ignored)
 
 A number can pass every check and still not belong to anyone. This library only reads the structure of the number. To confirm that an ID number and name match the Home Affairs record, use a verification service such as the [CheckID ID Verification API](https://checkid.co.za/business).
 
+You can try that API before you pay: a [free CheckID account](https://checkid.co.za/sign-up) (no card needed) gets a free test key in the [developer guide](https://checkid.co.za/api-documentation/developers-guide). Test calls cost nothing and answer only for the [published test ID numbers](https://checkid.co.za/sa-id-validator-test-cases); other numbers are declined.
+
 ## Test numbers
 
 [CheckID's SA ID test cases](https://checkid.co.za/sa-id-validator-test-cases) list valid and invalid numbers for your own tests. The same rules are explained step by step in [how the SA ID checksum works](https://checkid.co.za/articles/sa-id-checksum-explained).
