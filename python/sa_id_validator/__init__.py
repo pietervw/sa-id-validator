@@ -9,12 +9,14 @@ from __future__ import annotations
 import calendar
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 __all__ = ["SaIdResult", "validate_sa_id", "is_valid_sa_id"]
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
+# South African time has no daylight saving. A UTC server would otherwise be a day behind for two hours.
+_SAST = timezone(timedelta(hours=2))
 _CITIZENSHIP = {"0": "citizen", "1": "permanent_resident", "2": "refugee"}
 
 
@@ -43,18 +45,20 @@ def _luhn_valid(id_number: str) -> bool:
 def validate_sa_id(value: str, today: Optional[date] = None) -> SaIdResult:
     """Validate a South African ID number. Spaces and dashes are ignored."""
     id_number = re.sub(r"[\s-]", "", str(value or ""))
-    if not re.fullmatch(r"\d{13}", id_number):
+    if not re.fullmatch(r"[0-9]{13}", id_number):
         return SaIdResult(False, "format")
 
-    today = today or date.today()
+    today = today or datetime.now(_SAST).date()
     yy, month, day = int(id_number[0:2]), int(id_number[2:4]), int(id_number[4:6])
-    year = 2000 + yy if yy <= today.year % 100 else 1900 + yy
+    birthday_ahead = (month, day) > (today.month, today.day)
+    # Nobody is born in the future, so a date after today belongs to someone born a century earlier.
+    year = 2000 + yy
+    while year > today.year or (year == today.year and birthday_ahead):
+        year -= 100
     if not 1 <= month <= 12 or not 1 <= day <= calendar.monthrange(year, month)[1]:
         return SaIdResult(False, "date_of_birth")
     born = date(year, month, day)
-    if born > today:
-        return SaIdResult(False, "date_of_birth")
-    age = today.year - year - ((today.month, today.day) < (month, day))
+    age = today.year - year - birthday_ahead
 
     citizenship = _CITIZENSHIP.get(id_number[10])
     if citizenship is None:
