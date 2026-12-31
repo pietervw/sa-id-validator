@@ -38,3 +38,8 @@ test('someone born today is a newborn, not a centenarian', () => {
   assert.equal(r.dateOfBirth, '2026-12-31');
   assert.equal(r.age, 0);
 });
+
+test('uses the South African date just after midnight', () => {
+  const r = validateSaId('2612315009084', { today: new Date('2026-12-31T00:30:00+02:00') });
+  assert.equal(r.dateOfBirth, '2026-12-31');
+});

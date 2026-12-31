@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from sa_id_validator import is_valid_sa_id, validate_sa_id
 
@@ -24,6 +24,10 @@ def test_date_later_this_year_is_a_century_ago():
 def test_born_today_is_a_newborn():
     r = validate_sa_id("2612315009084", today=date(2026, 12, 31))
     assert r.valid and r.date_of_birth == date(2026, 12, 31) and r.age == 0
+
+
+def test_accepts_a_datetime_as_today():
+    assert validate_sa_id("8001015009087", today=datetime(2026, 11, 29, 12)).age == 46
 
 
 def test_rejects_non_ascii_digits():
