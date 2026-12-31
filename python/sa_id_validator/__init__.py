@@ -13,7 +13,7 @@ from datetime import date
 from typing import Optional
 
 __all__ = ["SaIdResult", "validate_sa_id", "is_valid_sa_id"]
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 _CITIZENSHIP = {"0": "citizen", "1": "permanent_resident", "2": "refugee"}
 
@@ -43,7 +43,7 @@ def _luhn_valid(id_number: str) -> bool:
 def validate_sa_id(value: str, today: Optional[date] = None) -> SaIdResult:
     """Validate a South African ID number. Spaces and dashes are ignored."""
     id_number = re.sub(r"[\s-]", "", str(value or ""))
-    if not re.fullmatch(r"\d{13}", id_number):
+    if not re.fullmatch(r"[0-9]{13}", id_number):
         return SaIdResult(False, "format")
 
     today = today or date.today()
@@ -52,9 +52,10 @@ def validate_sa_id(value: str, today: Optional[date] = None) -> SaIdResult:
     if not 1 <= month <= 12 or not 1 <= day <= calendar.monthrange(year, month)[1]:
         return SaIdResult(False, "date_of_birth")
     born = date(year, month, day)
+    # Nobody is born in the future, so a date later this year belongs to someone born a century earlier.
     if born > today:
-        return SaIdResult(False, "date_of_birth")
-    age = today.year - year - ((today.month, today.day) < (month, day))
+        born = date(year - 100, month, day)
+    age = today.year - born.year - ((today.month, today.day) < (month, day))
 
     citizenship = _CITIZENSHIP.get(id_number[10])
     if citizenship is None:

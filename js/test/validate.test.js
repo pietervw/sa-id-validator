@@ -26,6 +26,15 @@ test('reports why a number fails', () => {
   assert.equal(validateSaId('8001015009088', { today }).reason, 'checksum');
 });
 
-test('a date in the future is not a birth date', () => {
-  assert.equal(validateSaId('2612315009084', { today }).reason, 'date_of_birth');
+test('reads a date later this year as a century ago', () => {
+  const r = validateSaId('2612315009084', { today });
+  assert.equal(r.valid, true);
+  assert.equal(r.dateOfBirth, '1926-12-31');
+  assert.equal(r.age, 99);
+});
+
+test('someone born today is a newborn, not a centenarian', () => {
+  const r = validateSaId('2612315009084', { today: new Date(Date.UTC(2026, 11, 31)) });
+  assert.equal(r.dateOfBirth, '2026-12-31');
+  assert.equal(r.age, 0);
 });

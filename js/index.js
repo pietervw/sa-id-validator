@@ -37,13 +37,16 @@ export function validateSaId(input, options = {}) {
   const yy = Number(id.slice(0, 2));
   const month = Number(id.slice(2, 4));
   const day = Number(id.slice(4, 6));
-  const year = yy <= today.getUTCFullYear() % 100 ? 2000 + yy : 1900 + yy;
+  let year = yy <= today.getUTCFullYear() % 100 ? 2000 + yy : 1900 + yy;
   if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return fail('date_of_birth');
 
+  const todayMonth = today.getUTCMonth() + 1;
+  const birthdayAhead = todayMonth < month || (todayMonth === month && today.getUTCDate() < day);
+  // Nobody is born in the future, so a date later this year belongs to someone born a century earlier.
+  if (year === today.getUTCFullYear() && birthdayAhead) year -= 100;
+
   const dateOfBirth = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  let age = today.getUTCFullYear() - year;
-  if (today.getUTCMonth() + 1 < month || (today.getUTCMonth() + 1 === month && today.getUTCDate() < day)) age--;
-  if (age < 0) return fail('date_of_birth');
+  const age = today.getUTCFullYear() - year - (birthdayAhead ? 1 : 0);
 
   const citizenship = CITIZENSHIP[Number(id[10])];
   if (!citizenship) return fail('citizenship');

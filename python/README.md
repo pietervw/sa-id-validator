@@ -16,7 +16,7 @@ is_valid_sa_id("800101 5009 087")         # True (spaces and dashes are ignored)
 ## What it checks
 
 1. 13 digits
-2. A real date of birth in the first six digits (leap years included, no future dates)
+2. A real date of birth in the first six digits (leap years included; a date later this year is read as a century ago)
 3. Citizenship digit: 0 citizen, 1 permanent resident, 2 refugee
 4. The Luhn check digit
 
